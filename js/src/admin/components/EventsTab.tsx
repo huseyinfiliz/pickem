@@ -1,6 +1,5 @@
 import Component from 'flarum/common/Component';
 import app from 'flarum/admin/app';
-import extractText from 'flarum/common/utils/extractText';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Placeholder from 'flarum/common/components/Placeholder';
 import Button from 'flarum/common/components/Button';
@@ -36,7 +35,7 @@ export default class EventsTab extends Component {
       const weeks = app.store.all<Week>('pickem-weeks').filter((week) => week.seasonId() == this.selectedSeason);
       weekIds.push(...weeks.map((week) => String(week.id())));
       if (weekIds.length === 0) weekIds.push('0');
-      // Admin panelinde de haftasız maçları dahil etmek isteyebiliriz
+      // Include events without an assigned week when filtering by season.
       weekIds.push('null');
       filters.week = weekIds.join(',');
     }
@@ -339,9 +338,13 @@ export default class EventsTab extends Component {
   }
 
   async deleteEvent(event: PickemEvent) {
-    const confirmMessage = extractText(app.translator.trans('huseyinfiliz-pickem.lib.messages.delete_confirm'));
-
-    if (await app.confirm({ message: confirmMessage })) {
+    if (
+      await app.confirm({
+        message: app.translator.trans('huseyinfiliz-pickem.lib.messages.delete_confirm'),
+        confirmText: app.translator.trans('huseyinfiliz-pickem.lib.buttons.delete'),
+        danger: true,
+      })
+    ) {
       event.delete().then(() => {
         this.loadEvents(true);
       });

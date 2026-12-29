@@ -2,7 +2,6 @@ import Component from 'flarum/common/Component';
 import Button from 'flarum/common/components/Button';
 import SeasonModal from './modals/SeasonModal';
 import Season from '../../common/models/Season';
-import extractText from 'flarum/common/utils/extractText';
 import app from 'flarum/admin/app';
 
 export default class SeasonsTab extends Component {
@@ -26,7 +25,6 @@ export default class SeasonsTab extends Component {
               })
             }
           >
-            {/* GÜNCELLENDİ: Parametre kaldırıldı */}
             {app.translator.trans('huseyinfiliz-pickem.lib.actions.create')}
           </Button>
         </div>
@@ -99,10 +97,13 @@ export default class SeasonsTab extends Component {
   }
 
   async deleteSeason(season: Season) {
-    // GÜNCELLENDİ: Parametre kaldırıldı
-    const confirmMessage = extractText(app.translator.trans('huseyinfiliz-pickem.lib.messages.delete_confirm'));
-
-    if (!(await app.confirm({ message: confirmMessage }))) {
+    if (
+      !(await app.confirm({
+        message: app.translator.trans('huseyinfiliz-pickem.lib.messages.delete_confirm'),
+        confirmText: app.translator.trans('huseyinfiliz-pickem.lib.buttons.delete'),
+        danger: true,
+      }))
+    ) {
       return;
     }
     season.delete().then(() => {

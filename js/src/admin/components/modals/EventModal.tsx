@@ -117,7 +117,6 @@ export default class EventModal extends FormModal<IEventModalAttrs> {
             </Select>
           </div>
 
-          {}
           <div className="Form-group">
             <label>{app.translator.trans('huseyinfiliz-pickem.lib.form.home_team')}</label>
             <input
@@ -143,7 +142,6 @@ export default class EventModal extends FormModal<IEventModalAttrs> {
             </Select>
           </div>
 
-          {}
           <div className="Form-group">
             <label>{app.translator.trans('huseyinfiliz-pickem.lib.form.away_team')}</label>
             <input

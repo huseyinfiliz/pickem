@@ -3,7 +3,6 @@ import Button from 'flarum/common/components/Button';
 import WeekModal from './modals/WeekModal';
 import Week from '../../common/models/Week';
 import Season from '../../common/models/Season';
-import extractText from 'flarum/common/utils/extractText';
 import app from 'flarum/admin/app';
 
 export default class WeeksTab extends Component {
@@ -27,7 +26,6 @@ export default class WeeksTab extends Component {
               })
             }
           >
-            {/* GÜNCELLENDİ: Parametre kaldırıldı */}
             {app.translator.trans('huseyinfiliz-pickem.lib.actions.create')}
           </Button>
         </div>
@@ -95,10 +93,13 @@ export default class WeeksTab extends Component {
   }
 
   async deleteWeek(week: Week) {
-    // GÜNCELLENDİ: Parametre kaldırıldı
-    const confirmMessage = extractText(app.translator.trans('huseyinfiliz-pickem.lib.messages.delete_confirm'));
-
-    if (!(await app.confirm({ message: confirmMessage }))) {
+    if (
+      !(await app.confirm({
+        message: app.translator.trans('huseyinfiliz-pickem.lib.messages.delete_confirm'),
+        confirmText: app.translator.trans('huseyinfiliz-pickem.lib.buttons.delete'),
+        danger: true,
+      }))
+    ) {
       return;
     }
     week.delete().then(() => {

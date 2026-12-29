@@ -1,3 +1,4 @@
+import app from 'flarum/forum/app';
 import Component from 'flarum/common/Component';
 import Button from 'flarum/common/components/Button';
 import Avatar from 'flarum/common/components/Avatar';
@@ -58,7 +59,7 @@ export default class LeaderboardTab extends Component<LeaderboardTabAttrs> {
         <div className="MyRankCard-content">
           <div className="MyRankCard-user">
             <div className="avatar">
-              <Avatar user={app.session.user} className="Avatar" />
+              <Avatar user={app.session.user} className="MyRankCard-avatar" />
             </div>
             <div className="info">
               <span className="label">{app.translator.trans('huseyinfiliz-pickem.forum.picks.your_pick')}</span>
@@ -102,7 +103,7 @@ export default class LeaderboardTab extends Component<LeaderboardTabAttrs> {
               <div className="rank">#{index + 1}</div>
 
               <div className="podium-avatar" style={{ marginBottom: '5px' }}>
-                {user ? <Avatar user={user} className="Avatar" /> : null}
+                {user ? <Avatar user={user} className="Podium-avatar" /> : null}
               </div>
 
               <div className="username">
@@ -165,7 +166,7 @@ export default class LeaderboardTab extends Component<LeaderboardTabAttrs> {
 
                 <div className="PickemList-cell type-player">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    {user ? <Avatar user={user} className="Avatar--small" /> : null}
+                    {user ? <Avatar user={user} className="PickemList-avatar" /> : null}
                     <span className="value">
                       {user
                         ? typeof user.displayName === 'function'

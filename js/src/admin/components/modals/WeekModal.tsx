@@ -33,7 +33,6 @@ export default class WeekModal extends FormModal<IWeekModalAttrs> {
   }
 
   title(): Mithril.Children {
-    // GÜNCELLENDİ: resource değişkeni ve parametreler kaldırıldı
     return this.week ? app.translator.trans('huseyinfiliz-pickem.lib.actions.edit') : app.translator.trans('huseyinfiliz-pickem.lib.actions.create');
   }
 
@@ -60,7 +59,6 @@ export default class WeekModal extends FormModal<IWeekModalAttrs> {
           </div>
 
           <div className="Form-group">
-            {}
             <label>{app.translator.trans('huseyinfiliz-pickem.lib.common.season')}</label>
             <Select
               className="FormControl"
@@ -103,8 +101,8 @@ export default class WeekModal extends FormModal<IWeekModalAttrs> {
     m.redraw();
     const data = {
       name: this.name,
-      weekNumber: this.weekNumber || null,
-      seasonId: this.seasonId === '0' ? null : this.seasonId,
+      weekNumber: this.weekNumber === '' ? null : parseInt(String(this.weekNumber), 10),
+      seasonId: this.seasonId === '0' ? null : parseInt(this.seasonId, 10),
     };
     try {
       const promise = this.week ? this.week.save(data) : app.store.createRecord('pickem-weeks').save(data);

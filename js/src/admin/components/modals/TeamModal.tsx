@@ -17,7 +17,6 @@ export default class TeamModal extends FormModal<ITeamModalAttrs> {
   private slug: string = '';
   private logoPath: string = '';
   loading: boolean = false;
-  // YENİ: Yükleme durumu için state
   private uploadLoading: boolean = false;
 
   oninit(vnode: any) {
@@ -39,7 +38,7 @@ export default class TeamModal extends FormModal<ITeamModalAttrs> {
   }
 
   content() {
-    // FoF Upload uzantısının aktif olup olmadığını kontrol et
+    // Check whether FoF Upload is enabled.
     const hasFofUpload = 'fof-upload' in (app.data.extensions ?? {});
 
     return (
@@ -75,7 +74,6 @@ export default class TeamModal extends FormModal<ITeamModalAttrs> {
           <div className="Form-group">
             <label>{app.translator.trans('huseyinfiliz-pickem.lib.form.logo_url')}</label>
 
-            {}
             <div
               style={{
                 display: 'flex',
@@ -155,7 +153,6 @@ export default class TeamModal extends FormModal<ITeamModalAttrs> {
     );
   }
 
-  // YENİ: Dosya yükleme işleyicisi
   async handleUpload(e: Event) {
     const target = e.target as HTMLInputElement;
     if (!target.files || target.files.length === 0) return;
@@ -168,25 +165,26 @@ export default class TeamModal extends FormModal<ITeamModalAttrs> {
     m.redraw();
 
     try {
-      // FoF Upload API'sine istek at
+      // Send the raw FormData payload to the FoF Upload API endpoint.
       const response: any = await app.request({
         method: 'POST',
         url: app.forum.attribute('apiUrl') + '/fof/upload',
         body: formData,
-        serialize: (raw: any) => raw, // FormData'yı JSON'a çevirme, olduğu gibi gönder
+        serialize: (raw: any) => raw,
       });
 
-      // Gelen yanıttan URL'i al (FoF Upload JSON:API standardı kullanır)
+      // Extract the uploaded asset URL from the JSON:API response.
       if (response && response.data && response.data[0] && response.data[0].attributes) {
         this.logoPath = response.data[0].attributes.url;
-        app.alerts.show({ type: 'success' }, app.translator.trans('huseyinfiliz-pickem.lib.messages.saved')); // Opsiyonel başarı mesajı
+        app.alerts.show({ type: 'success' }, app.translator.trans('huseyinfiliz-pickem.lib.messages.saved'));
       }
     } catch (error: any) {
       console.error('Logo upload failed:', error);
       app.alerts.show({ type: 'error' }, 'Upload failed. Check console for details.');
     } finally {
       this.uploadLoading = false;
-      target.value = ''; // Inputu temizle ki aynı dosya tekrar seçilebilsin
+      // Clear the file input so the same file can be selected again.
+      target.value = '';
       m.redraw();
     }
   }
@@ -198,7 +196,7 @@ export default class TeamModal extends FormModal<ITeamModalAttrs> {
     const data = {
       name: this.name,
       slug: this.slug,
-      logoPath: this.logoPath,
+      logoPath: this.logoPath.trim() || null,
     };
     try {
       const promise = this.team ? this.team.save(data) : app.store.createRecord('pickem-teams').save(data);

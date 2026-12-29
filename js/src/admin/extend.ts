@@ -5,10 +5,14 @@ import PickemPage from './components/PickemPage';
 
 export default [
   ...commonExtenders,
-  new Extend.Admin('huseyinfiliz-pickem')
+  new Extend.Admin()
     .page(PickemPage)
     .permission(
-      () => ({ icon: 'fas fa-trophy', label: app.translator.trans('huseyinfiliz-pickem.admin.permissions.manage'), permission: 'pickem.manage' }),
+      () => ({
+        icon: 'fas fa-trophy',
+        label: app.translator.trans('huseyinfiliz-pickem.admin.permissions.manage'),
+        permission: 'pickem.manage',
+      }),
       'moderate'
     )
     .permission(

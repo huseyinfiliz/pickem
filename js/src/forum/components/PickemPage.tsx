@@ -1,3 +1,4 @@
+import app from 'flarum/forum/app';
 import IndexSidebar from 'flarum/forum/components/IndexSidebar';
 import type Mithril from 'mithril';
 import Page from 'flarum/common/components/Page';
@@ -19,7 +20,7 @@ export default class PickemPage extends Page {
   private leaderboardLoading: boolean = false;
   private leaderboardHasMore: boolean = false;
 
-  // YENİ: Kendi skorunu tutacak state
+  // Current user's global score entry for the My Rank card.
   private myScore: any = null;
 
   private filterDataLoaded: boolean = false;
@@ -57,7 +58,7 @@ export default class PickemPage extends Page {
 
       if (app.session.user && app.forum.attribute('pickem.makePicks')) {
         promises.push(this.loadPicks(0));
-        // YENİ: Eğer giriş yapmışsa kendi sıralamasını çek
+        // Fetch the signed-in user's leaderboard rank.
         promises.push(this.loadMyRank());
       }
 
@@ -74,12 +75,11 @@ export default class PickemPage extends Page {
     }
   }
 
-  // YENİ: Kendi sıralamasını çeken fonksiyon
+  // Fetch the signed-in user's score and calculated rank.
   async loadMyRank() {
     if (!app.session.user) return;
 
     try {
-      // ListLeaderboardController'a eklediğimiz 'user' filtresini kullanıyoruz
       const results = (await app.store.find('pickem-user-scores', {
         filter: { user: app.session.user.id() },
         page: { limit: 1 },
@@ -241,7 +241,6 @@ export default class PickemPage extends Page {
         <div className={`PickemPage-tabPane ${this.activeTab === 'leaderboard' ? 'active' : ''}`}>
           <LeaderboardTab
             userScores={this.userScores}
-            // YENİ: myScore'u gönderiyoruz
             myScore={this.myScore}
             hasMore={this.leaderboardHasMore}
             loading={this.leaderboardLoading}

@@ -1,26 +1,24 @@
-import ExtensionPage from 'flarum/admin/components/ExtensionPage';
 import app from 'flarum/admin/app';
-import type Mithril from 'mithril';
+import ExtensionPage, { type ExtensionPageAttrs } from 'flarum/admin/components/ExtensionPage';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Alert from 'flarum/common/components/Alert';
+import type { TabItem } from 'flarum/common/components/Tabs';
+import type ItemList from 'flarum/common/utils/ItemList';
+import type Mithril from 'mithril';
 import TeamsTab from './TeamsTab';
 import SeasonsTab from './SeasonsTab';
 import WeeksTab from './WeeksTab';
 import EventsTab from './EventsTab';
 import SettingsTab from './SettingsTab';
 
+const PICKEM_TABS = new Set(['events', 'teams', 'seasons', 'weeks', 'settings']);
+
 export default class PickemPage extends ExtensionPage {
-  private activeTab: string = 'events';
-  loading: boolean = true;
+  private dataLoading: boolean = true;
   private error: string | null = null;
 
-  oninit(vnode: any) {
+  oninit(vnode: Mithril.Vnode<ExtensionPageAttrs, this>) {
     super.oninit(vnode);
-
-    const urlTab = m.route.param('tab');
-    if (urlTab && ['events', 'teams', 'seasons', 'weeks', 'settings'].includes(urlTab)) {
-      this.activeTab = urlTab;
-    }
 
     this.loadData();
   }
@@ -33,16 +31,71 @@ export default class PickemPage extends ExtensionPage {
       console.error('Pickem admin data load error:', error);
       this.error = error.message || 'An unknown error occurred while loading data.';
     } finally {
-      this.loading = false;
+      this.dataLoading = false;
       m.redraw();
     }
   }
 
-  // @TODO: An ExtensionPage that overrides content() keeps the old stacked layout: override pageTabItems() and pageTabContent() to use tabs. https://docs.flarum.org/extend/update-2_x/#admin-settings-sections-and-tabs
-  content() {
-    let tabContent;
+  pageTabItems(): ItemList<TabItem> {
+    const items = super.pageTabItems();
 
-    if (this.loading) {
+    items.add(
+      'events',
+      {
+        id: 'events',
+        label: app.translator.trans('huseyinfiliz-pickem.lib.nav.matches'),
+        icon: 'fas fa-futbol',
+      },
+      100
+    );
+    items.add(
+      'teams',
+      {
+        id: 'teams',
+        label: app.translator.trans('huseyinfiliz-pickem.lib.nav.teams'),
+        icon: 'fas fa-users',
+      },
+      90
+    );
+    items.add(
+      'seasons',
+      {
+        id: 'seasons',
+        label: app.translator.trans('huseyinfiliz-pickem.lib.nav.seasons'),
+        icon: 'fas fa-calendar-alt',
+      },
+      80
+    );
+    items.add(
+      'weeks',
+      {
+        id: 'weeks',
+        label: app.translator.trans('huseyinfiliz-pickem.lib.nav.weeks'),
+        icon: 'fas fa-calendar-week',
+      },
+      70
+    );
+    items.add(
+      'settings',
+      {
+        id: 'settings',
+        label: app.translator.trans('huseyinfiliz-pickem.lib.nav.settings'),
+        icon: 'fas fa-cogs',
+      },
+      60
+    );
+
+    return items;
+  }
+
+  pageTabContent(tab: string, vnode: Mithril.VnodeDOM<ExtensionPageAttrs, this>): Mithril.Children {
+    if (!PICKEM_TABS.has(tab)) {
+      return super.pageTabContent(tab, vnode);
+    }
+
+    let tabContent: Mithril.Children;
+
+    if (this.dataLoading) {
       tabContent = (
         <div className="LoadingState">
           <LoadingIndicator />
@@ -51,57 +104,30 @@ export default class PickemPage extends ExtensionPage {
     } else if (this.error) {
       tabContent = <Alert type="error">{this.error}</Alert>;
     } else {
-      tabContent = this.renderTabContent();
+      switch (tab) {
+        case 'teams':
+          tabContent = <TeamsTab />;
+          break;
+        case 'seasons':
+          tabContent = <SeasonsTab />;
+          break;
+        case 'weeks':
+          tabContent = <WeeksTab />;
+          break;
+        case 'settings':
+          tabContent = <SettingsTab />;
+          break;
+        case 'events':
+        default:
+          tabContent = <EventsTab />;
+          break;
+      }
     }
 
     return (
-      <div className="PickemPage">
-        <div className="container">
-          <div className="PickemPage-tabs">
-            {/* GÜNCELLENDİ: .events -> .matches */}
-            {this.renderTab('events', 'fas fa-futbol', app.translator.trans('huseyinfiliz-pickem.lib.nav.matches'))}
-            {this.renderTab('teams', 'fas fa-users', app.translator.trans('huseyinfiliz-pickem.lib.nav.teams'))}
-            {this.renderTab('seasons', 'fas fa-calendar-alt', app.translator.trans('huseyinfiliz-pickem.lib.nav.seasons'))}
-            {this.renderTab('weeks', 'fas fa-calendar-week', app.translator.trans('huseyinfiliz-pickem.lib.nav.weeks'))}
-            {this.renderTab('settings', 'fas fa-cogs', app.translator.trans('huseyinfiliz-pickem.lib.nav.settings'))}
-          </div>
-
-          <div className="PickemPage-content">{tabContent}</div>
-        </div>
+      <div className="ExtensionPage-settings PickemPage">
+        <div className="PickemPage-content">{tabContent}</div>
       </div>
     );
-  }
-
-  renderTab(key: string, icon: string, label: Mithril.Children) {
-    const isActive = this.activeTab === key;
-    return (
-      <button
-        className={`Button ${isActive ? 'Button--primary' : ''}`}
-        onclick={() => {
-          this.activeTab = key;
-          const currentRoute = m.route.get().split('?')[0];
-          m.route.set(currentRoute, { tab: key }, { replace: true });
-        }}
-      >
-        <i className={icon} /> <span>{label}</span>
-      </button>
-    );
-  }
-
-  renderTabContent() {
-    switch (this.activeTab) {
-      case 'events':
-        return <EventsTab />;
-      case 'teams':
-        return <TeamsTab />;
-      case 'seasons':
-        return <SeasonsTab />;
-      case 'weeks':
-        return <WeeksTab />;
-      case 'settings':
-        return <SettingsTab />;
-      default:
-        return <EventsTab />;
-    }
   }
 }

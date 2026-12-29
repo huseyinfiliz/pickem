@@ -40,20 +40,36 @@ export default class SettingsTab extends Component {
   }
 
   toggleReverseDisplay(value: boolean) {
+    const previous = this.reverseDisplay;
+    const serialized = value ? '1' : '0';
     this.reverseDisplay = value;
-    app.request({
-      method: 'POST',
-      url: app.forum.attribute('apiUrl') + '/settings',
-      body: {
-        'huseyinfiliz-pickem.reverse_display': value ? '1' : '0',
-      },
-    });
+    app
+      .request({
+        method: 'POST',
+        url: app.forum.attribute('apiUrl') + '/settings',
+        body: {
+          'huseyinfiliz-pickem.reverse_display': serialized,
+        },
+      })
+      .then(() => {
+        app.data.settings['huseyinfiliz-pickem.reverse_display'] = serialized;
+      })
+      .catch((error) => {
+        this.reverseDisplay = previous;
+        console.error(error);
+        m.redraw();
+      });
   }
 
   async recalculateScores() {
     if (this.loading) return;
 
-    if (!(await app.confirm({ message: app.translator.trans('huseyinfiliz-pickem.admin.settings.recalc_confirm') }))) {
+    if (
+      !(await app.confirm({
+        message: app.translator.trans('huseyinfiliz-pickem.admin.settings.recalc_confirm'),
+        confirmText: app.translator.trans('huseyinfiliz-pickem.admin.settings.recalc_btn'),
+      }))
+    ) {
       return;
     }
 
