@@ -51,7 +51,13 @@
         "name": "fas fa-trophy",
         "backgroundColor": "#3498db",
         "color": "#fff"
-      }
+      },
+      "database-support": [
+        "mysql",
+        "mariadb",
+        "sqlite",
+        "pgsql"
+      ]
     },
     "flarum-cli": {
       "modules": {
