@@ -1,6 +1,5 @@
 import Component from 'flarum/common/Component';
 import app from 'flarum/admin/app';
-import extractText from 'flarum/common/utils/extractText';
 import Button from 'flarum/common/components/Button';
 import Switch from 'flarum/common/components/Switch';
 
@@ -51,10 +50,10 @@ export default class SettingsTab extends Component {
     });
   }
 
-  recalculateScores() {
+  async recalculateScores() {
     if (this.loading) return;
 
-    if (!confirm(extractText(app.translator.trans('huseyinfiliz-pickem.admin.settings.recalc_confirm')))) {
+    if (!(await app.confirm({ message: app.translator.trans('huseyinfiliz-pickem.admin.settings.recalc_confirm') }))) {
       return;
     }
 

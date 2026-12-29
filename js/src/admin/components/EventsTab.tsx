@@ -338,10 +338,10 @@ export default class EventsTab extends Component {
     }
   }
 
-  deleteEvent(event: PickemEvent) {
+  async deleteEvent(event: PickemEvent) {
     const confirmMessage = extractText(app.translator.trans('huseyinfiliz-pickem.lib.messages.delete_confirm'));
 
-    if (confirm(confirmMessage)) {
+    if (await app.confirm({ message: confirmMessage })) {
       event.delete().then(() => {
         this.loadEvents(true);
       });

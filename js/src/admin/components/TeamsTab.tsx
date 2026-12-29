@@ -3,6 +3,7 @@ import Button from 'flarum/common/components/Button';
 import TeamModal from './modals/TeamModal';
 import Team from '../../common/models/Team';
 import extractText from 'flarum/common/utils/extractText';
+import app from 'flarum/admin/app';
 
 export default class TeamsTab extends Component {
   view() {
@@ -106,11 +107,11 @@ export default class TeamsTab extends Component {
     );
   }
 
-  deleteTeam(team: Team) {
+  async deleteTeam(team: Team) {
     // GÜNCELLENDİ: Parametre kaldırıldı
     const confirmMessage = extractText(app.translator.trans('huseyinfiliz-pickem.lib.messages.delete_confirm'));
 
-    if (!confirm(confirmMessage)) {
+    if (!(await app.confirm({ message: confirmMessage }))) {
       return;
     }
     team.delete().then(() => {

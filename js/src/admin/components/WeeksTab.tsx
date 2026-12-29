@@ -4,6 +4,7 @@ import WeekModal from './modals/WeekModal';
 import Week from '../../common/models/Week';
 import Season from '../../common/models/Season';
 import extractText from 'flarum/common/utils/extractText';
+import app from 'flarum/admin/app';
 
 export default class WeeksTab extends Component {
   view() {
@@ -93,11 +94,11 @@ export default class WeeksTab extends Component {
     );
   }
 
-  deleteWeek(week: Week) {
+  async deleteWeek(week: Week) {
     // GÜNCELLENDİ: Parametre kaldırıldı
     const confirmMessage = extractText(app.translator.trans('huseyinfiliz-pickem.lib.messages.delete_confirm'));
 
-    if (!confirm(confirmMessage)) {
+    if (!(await app.confirm({ message: confirmMessage }))) {
       return;
     }
     week.delete().then(() => {
