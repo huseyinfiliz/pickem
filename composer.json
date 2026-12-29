@@ -24,7 +24,7 @@
   ],
   "require": {
     "php": "^8.3",
-    "flarum/core": "^2.0.0"
+    "flarum/core": "^2.1"
   },
   "authors": [
     {
@@ -108,8 +108,8 @@
   "minimum-stability": "dev",
   "prefer-stable": true,
   "require-dev": {
-    "flarum/phpstan": "^2.0.0",
-    "flarum/testing": "^2.0.0",
+    "flarum/phpstan": "^2.1",
+    "flarum/testing": "^2.1",
     "friendsofphp/php-cs-fixer": "^3.64"
   }
 }
