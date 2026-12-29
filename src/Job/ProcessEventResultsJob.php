@@ -23,10 +23,10 @@ class ProcessEventResultsJob extends AbstractJob
             return;
         }
 
-        // 1. Puanları yeniden hesapla (Bu, PickemScoringService'ten gelen mantık)
+        // Recalculate pick correctness and user scores for the event.
         $scoringService->updateScoresForEvent($event);
 
-        // 2. Bildirimleri gönder (Bu, EnterEventResultController'dan taşınan mantık)
+        // Notify users who submitted a pick for this event.
         $picks = Pick::where('event_id', $event->id)
             ->with('user')
             ->get();

@@ -13,8 +13,7 @@ class EventPolicy extends AbstractPolicy
      */
     public function can(User $actor, string $ability)
     {
-        // 'pickem.view' iznine sahip olanlar
-        // 'view' (görüntüleme) yetkisine sahiptir.
+        // Users with the pickem.view permission can view events.
         if ($actor->can('pickem.view') && 'view' === $ability) {
             return true;
         }

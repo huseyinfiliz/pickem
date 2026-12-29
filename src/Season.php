@@ -20,7 +20,6 @@ class Season extends AbstractModel
     use HasFactory;
     use ScopeVisibilityTrait;
 
-    // YENİ EKLENDİ: Zaman damgalarını otomatik yönet
     public $timestamps = true;
 
     protected $table = 'pickem_seasons';

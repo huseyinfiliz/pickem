@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property bool|null $is_correct
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
- * * @property User $user
+ * @property User $user
  * @property Event $event
  */
 class Pick extends AbstractModel
@@ -23,7 +23,6 @@ class Pick extends AbstractModel
     use HasFactory;
     use ScopeVisibilityTrait;
 
-    // YENİ EKLENDİ: Zaman damgalarını otomatik yönet
     public $timestamps = true;
 
     protected $table = 'pickem_picks';
@@ -111,10 +110,10 @@ class Pick extends AbstractModel
     public function getOutcomeDisplayName(): string
     {
         return match ($this->selected_outcome) {
-            Event::RESULT_HOME => $this->event?->homeTeam?->name ?? 'Home',
-            Event::RESULT_AWAY => $this->event?->awayTeam?->name ?? 'Away',
+            Event::RESULT_HOME => $this->event->homeTeam->name ?? 'Home',
+            Event::RESULT_AWAY => $this->event->awayTeam->name ?? 'Away',
             Event::RESULT_DRAW => 'Draw',
-            default => 'Unknown',
+            default => 'Unknown'
         };
     }
 

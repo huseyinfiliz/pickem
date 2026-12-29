@@ -22,8 +22,7 @@ class RecalculateAllScoresController implements RequestHandlerInterface
         $actor = RequestUtil::getActor($request);
         $actor->assertCan('pickem.manage');
 
-        // Chunking kullanarak belleği koruyoruz.
-        // Her seferinde 100 kullanıcı ID'si çekip işliyoruz.
+        // Process distinct user IDs in chunks of 100 to bound memory usage.
         $totalJobs = 0;
 
         Pick::query()

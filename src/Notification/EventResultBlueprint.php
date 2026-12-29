@@ -29,8 +29,7 @@ class EventResultBlueprint implements BlueprintInterface, AlertableInterface
 
     public function getData(): mixed
     {
-        // GÜNCELLENDİ: Sabit 'Home'/'Away' yerine translator kullanımı.
-        // Not: Bu metot email template'lerinde de kullanıldığı için burada çevirmek mantıklıdır.
+        // Translate fallback labels for missing team records.
         $translator = resolve('translator');
 
         return [

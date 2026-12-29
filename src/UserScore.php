@@ -29,8 +29,8 @@ class UserScore extends AbstractModel
     public $timestamps = true;
 
     /**
-     * N+1 sorununu çözmek için runtime sırasında hesaplanan sıralamayı tutar.
-     * Veritabanında böyle bir kolon yoktur.
+     * Runtime-calculated rank used to avoid N+1 queries on leaderboard lists.
+     * Not persisted as a database column.
      *
      * @var int|null
      */
@@ -109,12 +109,11 @@ class UserScore extends AbstractModel
     }
 
     /**
-     * YENİ: Kullanıcının sıralamasını hesaplar.
-     * Mantık: Benden yüksek puanı olanlar + (Puanı eşit olup daha çok doğrusu olanlar) + 1.
+     * Calculate the user's global rank (season_id IS NULL):
+     * users with more points + users tied on points with more correct picks + 1.
      */
     public function calculateRank(): int
     {
-        // Sadece global sıralama (season_id IS NULL)
         $query = self::query()->whereNull('season_id');
 
         $higherPoints = $query->clone()

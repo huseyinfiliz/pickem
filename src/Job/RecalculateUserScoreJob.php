@@ -3,15 +3,8 @@
 namespace HuseyinFiliz\Pickem\Job;
 
 use Flarum\Queue\AbstractJob;
-use Flarum\User\User; // Import the scoring service
+use Flarum\User\User;
 use HuseyinFiliz\Pickem\PickemScoringService;
-
-// Unused imports removed
-// use HuseyinFiliz\Pickem\Pick;
-// use HuseyinFiliz\Pickem\UserScore;
-// use Illuminate\Database\DatabaseManager;
-// use Illuminate\Database\Eloquent\Builder;
-// use Illuminate\Support\Carbon;
 
 class RecalculateUserScoreJob extends AbstractJob
 {

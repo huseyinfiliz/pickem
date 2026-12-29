@@ -2,27 +2,22 @@
 
 namespace HuseyinFiliz\Pickem;
 
-use Illuminate\Database\ConnectionInterface; // DÜZELTME: Facade yerine Interface
+use Illuminate\Database\ConnectionInterface;
 
 /**
- * Skorlama mantığını merkezileştiren servis sınıfı.
+ * Centralizes Pick'em scoring and user score recalculation logic.
  */
 class PickemScoringService
 {
-    /**
-     * Veritabanı bağlantısını enjekte ediyoruz.
-     */
     public function __construct(protected ConnectionInterface $db)
     {
     }
 
     /**
-     * Bir maçın sonucu girildiğinde tüm tahminleri ve skorları günceller.
+     * Update all picks and affected user scores when an event result changes.
      */
     public function updateScoresForEvent(Event $event): void
     {
-        // Transaction kullanarak veri bütünlüğünü sağlayalım
-        // DÜZELTME: DB::transaction yerine $this->db->transaction
         $this->db->transaction(function () use ($event) {
             $this->updatePicksForEvent($event);
             $this->updateUserScoresForEvent($event);
@@ -30,76 +25,69 @@ class PickemScoringService
     }
 
     /**
-     * Event için tüm pick'lerin doğruluğunu güncelle
-     * Toplu güncelleme (mass update) kullanarak performansı artırıyoruz.
+     * Bulk-update correctness flags for all picks belonging to the event.
      */
     protected function updatePicksForEvent(Event $event): void
     {
-        // Sonuç null ise (örn: iptal edildi veya geri alındı), is_correct null olmalı
+        // Reset correctness when a result is cleared or unset.
         if (null === $event->result) {
             Pick::where('event_id', $event->id)->update(['is_correct' => null]);
 
             return;
         }
 
-        // Doğru tahminleri işaretle
+        // Mark matching picks as correct.
         Pick::where('event_id', $event->id)
             ->where('selected_outcome', $event->result)
             ->update(['is_correct' => true]);
 
-        // Yanlış tahminleri işaretle
+        // Mark non-matching picks as incorrect.
         Pick::where('event_id', $event->id)
             ->where('selected_outcome', '!=', $event->result)
             ->update(['is_correct' => false]);
     }
 
     /**
-     * Bu event için pick yapan kullanıcıların score'larını güncelle.
+     * Recalculate scores for every user who submitted a pick for this event.
      */
     protected function updateUserScoresForEvent(Event $event): void
     {
-        // Sadece bu maç için tahminde bulunan kullanıcıların ID'lerini al
         $userIds = Pick::where('event_id', $event->id)
             ->distinct()
             ->pluck('user_id');
 
-        // Her kullanıcı için skoru yeniden hesapla
         foreach ($userIds as $userId) {
-            $this->recalculateUserScore($userId);
+            $this->recalculateUserScore((int) $userId);
         }
     }
 
     /**
-     * Kullanıcının score'unu yeniden hesapla (Global Leaderboard - Sezon ID her zaman NULL).
+     * Recalculate a user's global leaderboard score (season_id is always NULL).
      */
     public function recalculateUserScore(int $userId): void
     {
-        // 1. İstatistikleri veritabanı seviyesinde hesapla (Daha performanslı)
+        // Aggregate finished pick statistics at the database level.
         $stats = Pick::where('user_id', $userId)
             ->selectRaw('count(*) as total, sum(case when is_correct = ? then 1 else 0 end) as correct', [true])
-            ->whereNotNull('is_correct') // Sadece sonuçlanmış maçlar
+            ->whereNotNull('is_correct')
+            ->toBase()
             ->first();
 
         $totalPicks = $stats ? (int) $stats->total : 0;
         $correctPicks = $stats ? (int) $stats->correct : 0;
 
-        // Puanlama sistemi: Her doğru tahmin 1 puan
+        // Scoring rule: each correct pick awards 1 point.
         $totalPoints = $correctPicks;
 
-        // Accuracy hesaplama
-        $accuracy = $totalPicks > 0 ? round(($correctPicks / $totalPicks) * 100, 2) : 0;
-
-        // 2. Skor kaydını güncelle veya oluştur (Sezon ID her zaman NULL)
         UserScore::updateOrCreate(
             [
                 'user_id' => $userId,
-                'season_id' => null,
+                'season_id' => null
             ],
             [
                 'total_points' => $totalPoints,
                 'total_picks' => $totalPicks,
-                'correct_picks' => $correctPicks,
-                'accuracy' => $accuracy
+                'correct_picks' => $correctPicks
             ]
         );
     }

@@ -6,8 +6,7 @@ use Flarum\Database\AbstractModel;
 use Flarum\Database\ScopeVisibilityTrait;
 use Flarum\Http\UrlGenerator;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-// URL oluşturmak için eklendi
-use Illuminate\Support\Str; // URL kontrolü için eklendi
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -24,7 +23,6 @@ class Team extends AbstractModel
     use HasFactory;
     use ScopeVisibilityTrait;
 
-    // YENİ EKLENDİ: Zaman damgalarını otomatik yönet
     public $timestamps = true;
 
     protected $table = 'pickem_teams';
@@ -53,9 +51,7 @@ class Team extends AbstractModel
     }
 
     /**
-     * YENİ: Logo URL'si için Accessor.
-     * Bu metot, logo_path'in tam bir URL mi yoksa göreceli bir yol mu
-     * olduğunu kontrol ederek doğru URL'yi döndürür.
+     * Resolve the logo URL whether logo_path is absolute or relative.
      */
     public function getLogoUrlAttribute(): ?string
     {
@@ -63,15 +59,10 @@ class Team extends AbstractModel
             return null;
         }
 
-        // Eğer logo_path zaten tam bir URL ise (http:// veya https:// ile başlıyorsa)
-        // doğrudan onu döndür.
         if (Str::startsWith($this->logo_path, ['http://', 'https://'])) {
             return $this->logo_path;
         }
 
-        // Eğer göreceli bir yol ise (örn: assets/teams/logo.png),
-        // Flarum'un temel URL'si ile birleştir.
-        // Flarum 1.8+ için Ayarlar deposunu (SettingsRepository) kullanmak standart yoldur.
         $baseUrl = resolve(UrlGenerator::class)->to('forum')->base();
 
         return rtrim($baseUrl, '/').'/'.ltrim($this->logo_path, '/');

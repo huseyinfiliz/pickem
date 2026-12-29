@@ -69,26 +69,24 @@ class Event extends AbstractModel
     public const RESULT_DRAW = 'draw';
 
     /**
-     * Boot the model - register event listeners
-     * Modern Flarum 1.8 way using booted() instead of boot().
+     * Boot the model and register model lifecycle hooks.
      */
     protected static function booted()
     {
-        // Auto-calculate result when scores are set
+        // Auto-calculate result when scores are set.
         static::saving(function (Event $event) {
-            // Skorlar set edildiyse result'ı hesapla
             if ($event->isDirty(['home_score', 'away_score'])
                 && null !== $event->home_score
                 && null !== $event->away_score) {
                 $event->result = $event->calculateResult();
 
-                // Otomatik olarak finished'a çek
+                // Automatically mark scheduled events as finished once scored.
                 if (null !== $event->result && self::STATUS_SCHEDULED === $event->status) {
                     $event->status = self::STATUS_FINISHED;
                 }
             }
 
-            // Cutoff geçtiyse otomatik kapat
+            // Automatically close scheduled events once their cutoff passes.
             if (self::STATUS_SCHEDULED === $event->status
                 && Carbon::now()->isAfter($event->cutoff_date)) {
                 $event->status = self::STATUS_CLOSED;
