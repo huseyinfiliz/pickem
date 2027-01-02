@@ -11,10 +11,10 @@ return Migration::createTableIfNotExists('pickem_events', function (Blueprint $t
     $table->dateTime('match_date');
     $table->dateTime('cutoff_date');
     $table->boolean('allow_draw')->default(false);
-    $table->enum('status', ['scheduled', 'closed', 'finished'])->default('scheduled');
+    $table->string('status', 9)->default('scheduled');
     $table->integer('home_score')->nullable();
     $table->integer('away_score')->nullable();
-    $table->enum('result', ['home', 'away', 'draw'])->nullable();
+    $table->string('result', 4)->nullable();
     $table->timestamps();
 
     $table->foreign('week_id')->references('id')->on('pickem_weeks')->onDelete('cascade');

@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property int $total_points
  * @property int $total_picks
  * @property int $correct_picks
+ * @property-read int|null $global_rank
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
  * @property User $user
@@ -114,17 +115,9 @@ class UserScore extends AbstractModel
      */
     public function calculateRank(): int
     {
-        $query = self::query()->whereNull('season_id');
-
-        $higherPoints = $query->clone()
-            ->where('total_points', '>', $this->total_points)
-            ->count();
-
-        $equalPointsBetterTieBreaker = $query->clone()
-            ->where('total_points', '=', $this->total_points)
-            ->where('correct_picks', '>', $this->correct_picks)
-            ->count();
-
-        return $higherPoints + $equalPointsBetterTieBreaker + 1;
+        return self::query()
+            ->whereNull('season_id')
+            ->whereRowValues(['total_points', 'correct_picks'], '>', [$this->total_points, $this->correct_picks])
+            ->count() + 1;
     }
 }

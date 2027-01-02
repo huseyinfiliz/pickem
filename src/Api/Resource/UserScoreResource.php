@@ -37,16 +37,12 @@ class UserScoreResource extends AbstractDatabaseResource
                 ])
                 ->before(fn (Context $context) => $context->getActor()->assertCan('pickem.view'))
                 ->after(function (Context $context, iterable $models): iterable {
-                    if (Arr::get($context->request->getQueryParams(), 'filter.user')) {
-                        return $models;
-                    }
-
                     $limit = max(1, min(100, (int) Arr::get($context->request->getQueryParams(), 'page.limit', 20)));
                     $offset = RequestUtil::extractOffset($context->request, $limit);
 
                     $rank = $offset + 1;
                     foreach ($models as $score) {
-                        $score->calculatedRank = $rank++;
+                        $score->calculatedRank = isset($score->global_rank) ? (int) $score->global_rank : $rank++;
                     }
 
                     return $models;
@@ -63,7 +59,7 @@ class UserScoreResource extends AbstractDatabaseResource
             Schema\Integer::make('totalPicks'),
             Schema\Integer::make('correctPicks'),
             Schema\Number::make('accuracy')->get(fn (UserScore $score): float => $score->getAccuracyPercentage()),
-            Schema\Integer::make('rank')->get(fn (UserScore $score): int => $score->calculatedRank ?? $score->calculateRank()),
+            Schema\Integer::make('rank')->get(fn (UserScore $score): int => $score->calculatedRank),
             Schema\DateTime::make('createdAt')->nullable(),
             Schema\DateTime::make('updatedAt')->nullable(),
             Schema\Relationship\ToOne::make('user')->type('users')->includable(),

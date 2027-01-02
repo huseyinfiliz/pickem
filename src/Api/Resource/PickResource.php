@@ -55,8 +55,10 @@ class PickResource extends AbstractDatabaseResource
                 ->defaultInclude(['event', 'event.homeTeam', 'event.awayTeam', 'event.week', 'user'])
                 ->before(fn (Context $context) => $context->getActor()->assertCan('pickem.makePicks')),
             Endpoint\Update::make()
+                ->authenticated()
                 ->defaultInclude(['event', 'event.homeTeam', 'event.awayTeam', 'event.week', 'user']),
             Endpoint\Delete::make()
+                ->authenticated()
         ];
     }
 

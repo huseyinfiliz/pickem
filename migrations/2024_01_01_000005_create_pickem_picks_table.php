@@ -7,7 +7,7 @@ return Migration::createTableIfNotExists('pickem_picks', function (Blueprint $ta
     $table->increments('id');
     $table->unsignedInteger('user_id');
     $table->unsignedInteger('event_id');
-    $table->enum('selected_outcome', ['home', 'away', 'draw']);
+    $table->string('selected_outcome', 4);
     $table->boolean('is_correct')->nullable();
     $table->timestamps();
 

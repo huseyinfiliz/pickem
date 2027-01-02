@@ -64,6 +64,9 @@ class PickemApiTest extends TestCase
         }
 
         $request = $this->request($method, '/api'.$path, $options);
+        if (null === $actor && 'GET' !== $method) {
+            $request = $this->requestWithCsrfToken($request);
+        }
         $queryString = $request->getUri()->getQuery();
         if ('' !== $queryString) {
             parse_str($queryString, $queryParams);
@@ -276,11 +279,37 @@ class PickemApiTest extends TestCase
     }
 
     #[Test]
+    public function filteredRankBreaksTiesWithoutExtraScoreQueries(): void
+    {
+        $this->prepareDatabase([
+            UserScore::class => [
+                ['user_id' => 1, 'season_id' => null, 'total_points' => 5, 'correct_picks' => 4],
+                ['user_id' => 2, 'season_id' => null, 'total_points' => 5, 'correct_picks' => 4],
+                ['user_id' => 3, 'season_id' => null, 'total_points' => 5, 'correct_picks' => 5],
+                ['user_id' => 3, 'season_id' => 1, 'total_points' => 9, 'correct_picks' => 9]
+            ]
+        ]);
+
+        $response = $this->api('GET', '/pickem-user-scores?filter[user]=2', 2);
+        $this->assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+        $payload = json_decode((string) $response->getBody(), true);
+        $this->assertSame(2, $payload['data'][0]['attributes']['rank']);
+
+        // Only the result page and its pagination count should query scores.
+        $queries = array_filter($this->database()->getQueryLog(), fn ($entry) => str_contains($entry['query'], 'pickem_user_scores'));
+        $this->assertCount(2, $queries);
+        $this->assertSame(2, UserScore::where('user_id', 2)->firstOrFail()->calculateRank());
+    }
+
+    #[Test]
     public function picksIsolateUsersAndSupportUpdateAndDelete(): void
     {
         $pick2 = $this->api('POST', '/pickem-picks', 2, ['eventId' => 1, 'selectedOutcome' => 'home']);
         $this->assertSame(201, $pick2->getStatusCode(), (string) $pick2->getBody());
         $pick2Id = json_decode((string) $pick2->getBody(), true)['data']['id'];
+
+        $this->assertSame(401, $this->api('PATCH', '/pickem-picks/'.$pick2Id, null, ['selectedOutcome' => 'away'])->getStatusCode());
+        $this->assertSame(401, $this->api('DELETE', '/pickem-picks/'.$pick2Id, null)->getStatusCode());
 
         $pick3 = $this->api('POST', '/pickem-picks', 3, ['eventId' => 1, 'selectedOutcome' => 'away']);
         $this->assertSame(201, $pick3->getStatusCode(), (string) $pick3->getBody());
